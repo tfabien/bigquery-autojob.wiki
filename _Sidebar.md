@@ -9,4 +9,4 @@
   - [Environment variables](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#environment-variables)
   - [Custom metadata](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#custom-metadata)
   - [Mapping files](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#mapping-files)
-  - [Default mappings reference](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#default-mappings-reference)
+* [Default mappings reference](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#default-mappings-reference)
