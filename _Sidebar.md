@@ -1,5 +1,5 @@
 * [Home](https://github.com/tfabien/bigquery-autoload/wiki)
-* [Usage samples](https://github.com/tfabien/bigquery-autoload/wiki)
+* [Usage samples](https://github.com/tfabien/bigquery-autoload/wiki/Usage-samples)
   - [Autoload default behaviour](https://github.com/tfabien/bigquery-autoload/wiki/Usage-samples#autoload-default-behaviour)
   - [Append data to an existing table](https://github.com/tfabien/bigquery-autoload/wiki/Usage-samples#append-data-to-an-existing-table)
   - [Modify the destination table name and write mode](https://github.com/tfabien/bigquery-autoload/wiki/Usage-samples#modify-the-destination-table-name-and-write-mode)
