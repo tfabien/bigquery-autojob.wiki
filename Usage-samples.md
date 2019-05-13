@@ -1,11 +1,3 @@
-## Table of contents
-* [Autoload default behaviour](#autoload-default-behaviour)
-* [Append data to an existing table](#append-data-to-an-existing-table)
-* [Modify the destination table name and write mode](#modify-the-destination-table-name-and-write-mode)
-* [Specify column names and use only part of the file name as table name](#specify-column-names-and-use-only-part-of-the-file-name-as-table-name)
-
-<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
-
 ## Autoload default behaviour
 
 _Upload a CSV file to create a new table_
