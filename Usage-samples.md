@@ -1,4 +1,4 @@
-# Usage samples
+## Table of contents
 * [Autoload default behaviour](#autoload-default-behaviour)
 * [Append data to an existing table](#append-data-to-an-existing-table)
 * [Modify the destination table name and write mode](#modify-the-destination-table-name-and-write-mode)
