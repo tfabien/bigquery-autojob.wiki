@@ -94,7 +94,7 @@ Environment variables are available under the `env`prefix.
 > ```json
 > {
 >   "id": "_table_naming",
->   "match": "^gs\\:\\/\\/[^\\/]+(?<DATASET_ID>\\/[^\\/]+)\\/(?<TABLE_ID>[^\\/]+)\\/.*$",
+>   "match": "^gs\\:\\/\\/[^\\/]+\\/(?<DATASET_ID>\\/[^\\/]+)\\/(?<TABLE_ID>[^\\/]+)\\/.*$",
 >   "configuration.load.destinationTable.datasetId": "{{{groups.DATASET_ID}}}",
 >   "configuration.load.destinationTable.tableId": "{{{groups.TABLE_ID}}}"
 >}
