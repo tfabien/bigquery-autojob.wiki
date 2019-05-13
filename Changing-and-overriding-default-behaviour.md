@@ -1,4 +1,4 @@
-# Changing and overriding default behaviour
+## How it works
 
 When fired, the Cloud Function creates a BigQuery load job for the triggering file.
 
@@ -8,18 +8,6 @@ This job will be auto-configured with sensible default options, but you can alte
 * Mapping files
 
 The complete list of available configuration options is available at [https://cloud.google.com/bigquery/docs/reference/rest/v2/JobConfiguration#JobConfigurationLoad](https://cloud.google.com/bigquery/docs/reference/rest/v2/JobConfiguration#JobConfigurationLoad)
-
-# Table of Contents
-* [Environment variables](#environment-variables)
-* [Custom metadata](#custom-metadata)
-* [Mapping files](#mapping-files)
-    + [Mapping file structure](#mapping-file-structure)
-    + [Adding a new mapping file](#adding-a-new-mapping-file)
-* [Default mappings reference](#default-mappings-reference)
-    - ["_global_config"](#--global-config-)
-    - ["_source_uri"](#--source-uri-)
-    - ["_table_naming"](#--table-naming-)
-    - [`_format_{csv|json|avro|...}`](#--format--csv-json-avro---)
 
 ## Environment variables
 These **environment variables** can be set during the deployment to override the default bahaviour without editing mappings:
