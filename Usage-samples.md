@@ -1,6 +1,15 @@
-The [samples](samples) directory provides a quick overview of the different use cases
+# Usage samples
+* [Autoload default behaviour](#autoload-default-behaviour)
+* [Append data to an existing table](#append-data-to-an-existing-table)
+* [Modify the destination table name and write mode](#modify-the-destination-table-name-and-write-mode)
+* [Specify column names and use only part of the file name as table name](#specify-column-names-and-use-only-part-of-the-file-name-as-table-name)
 
-## Upload a CSV file to create a new table
+<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
+
+## Autoload default behaviour
+
+_Upload a CSV file to create a new table_
+
 The [samples/cities_20190506.csv](samples/cities_20190506.csv) file is CSV file, **separated with `,`**, and **with a header line**.
 It has **127 records**.
 
@@ -28,7 +37,10 @@ It has **127 records**.
 > [{"Count":"127"}]
 > ```
 
-## Upload a CSV file, adding data and a new column to the existing table
+## Append data to an existing table
+
+_Upload a CSV file, adding data and a new column to the existing table_
+
 The [samples/cities_20190507.csv](samples/cities_20190507.csv) has the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) with one ***additional `Comment` column***, and has **1 record**
 
 Upload the file to the `biquery-autoload` GCS bucket
@@ -56,7 +68,10 @@ Upload the file to the `biquery-autoload` GCS bucket
 > [{"Count":"128"}]
 > ```
 
-## Upload a CSV file, using custom metadata to specify an arbitrary table, and specify `TRUNCATE` mode to replace all existing data 
+## Modify the destination table name and write mode
+
+_Upload a CSV file, using custom metadata to specify an arbitrary table, and specify `TRUNCATE` mode to replace all existing data_
+
 The [samples/export_cities.20190508.csv](samples/export_cities.20190508.csv) has the the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) _(eg: no `Comment` column)_ and has **10 records**.
 
 Uploading this file as is would normally cause a new `export_cities` table to be created.
@@ -86,7 +101,10 @@ We will upload this file with additional custom metadata to override this behavi
 > [{"Count":"10"}]
 > ```
 
-## Upload a CSV file without header into a new table, configure columns names and types using a mappings file
+## Specify column names and use only part of the file name as table name
+
+_Upload a CSV file without header into a new table, configure columns names and types using a mappings file_
+
 The [samples/cities_noheader_20190506.csv](samples/cities_noheader_20190506.csv) has the the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) but has no header line. It has 10 records.
 
 Uploading this file as is would normally result into a new `cities_noheader` table being created with generic columns names like `{inferedType}_field_{n}`
@@ -141,5 +159,3 @@ Subsequent upload of the [samples/cities_noheader_20190506.csv](samples/cities_n
 > +------+------+------+-------+------+------+------+----+----------+-------+
 > ```
 
-## Declare a new `*.unl` file format _(pipe-delimited file format)_
---TODO--
