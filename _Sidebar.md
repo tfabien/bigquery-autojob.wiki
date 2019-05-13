@@ -1,4 +1,5 @@
 * [Home](https://github.com/tfabien/bigquery-autoload/wiki)
+* [Installation](https://github.com/tfabien/bigquery-autoload/wiki/installation)
 * [Changing and overriding default behaviour](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour)
   - [How it works](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#how-it-works)
   - [Environment variables](https://github.com/tfabien/bigquery-autoload/wiki/Changing-and-overriding-default-behaviour#environment-variables)
