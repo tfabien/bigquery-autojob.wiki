@@ -2,8 +2,10 @@
 
 _Upload a CSV file to create a new table_
 
-The [samples/cities_20190506.csv](samples/cities_20190506.csv) file is CSV file, **separated with `,`**, and **with a header line**.
-It has **127 records**.
+The [samples/cities_20190506.csv](samples/cities_20190506.csv) file :
+- is a `CSV` file, **separated with `','`**
+- has a **header line**
+- has **127 records**
 
 > Upload the file to the `biquery-autoload` GCS bucket
 > ```bash
@@ -33,7 +35,10 @@ It has **127 records**.
 
 _Upload a CSV file, adding data and a new column to the existing table_
 
-The [samples/cities_20190507.csv](samples/cities_20190507.csv) has the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) with one ***additional `Comment` column***, and has **1 record**
+The [samples/cities_20190507.csv](samples/cities_20190507.csv) file:
+- has the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv)
+- has one ***additional `Comment` column***
+- has **1 record**
 
 Upload the file to the `biquery-autoload` GCS bucket
 
@@ -64,7 +69,9 @@ Upload the file to the `biquery-autoload` GCS bucket
 
 _Upload a CSV file, using custom metadata to specify an arbitrary table, and specify `TRUNCATE` mode to replace all existing data_
 
-The [samples/export_cities.20190508.csv](samples/export_cities.20190508.csv) has the the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) _(eg: no `Comment` column)_ and has **10 records**.
+The [samples/export_cities.20190508.csv](samples/export_cities.20190508.csv) file:
+- has the the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) _(eg: no `Comment` column)_
+- has **10 records**
 
 Uploading this file as is would normally cause a new `export_cities` table to be created.
 We will upload this file with additional custom metadata to override this behaviour
@@ -75,8 +82,8 @@ We will upload this file with additional custom metadata to override this behavi
 > ```
 
 -> The **`Staging.cities`** BigQuery table is updated:
-* The `Comment` column has been deleted (due to the `WRITE_TRUNCATE`mode being used)
-* All existing rows have been deleted, and the 10 records from the CSV file have been inserted
+* All existing rows have been deleted (due to the `WRITE_TRUNCATE` mode being used), and the 10 records from the CSV file have been inserted
+* The `Comment` column has been deleted
 
 > ```bash
 > $> bq query-q "SELECT * FROM Staging.cities LIMIT 5"
@@ -97,42 +104,53 @@ We will upload this file with additional custom metadata to override this behavi
 
 _Upload a CSV file without header into a new table, configure columns names and types using a mappings file_
 
-The [samples/cities_noheader_20190506.csv](samples/cities_noheader_20190506.csv) has the the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv) but has no header line. It has 10 records.
+The [samples/cities_noheader_20190506.csv](samples/cities_noheader_20190506.csv) file:
+- has the the same structure as [samples/cities_20190506.csv](samples/cities_20190506.csv)
+- has **no header line**
+- has **10 records**
 
 Uploading this file as is would normally result into a new `cities_noheader` table being created with generic columns names like `{inferedType}_field_{n}`
 > ```bash
 > $> gsutil cp samples/cities_noheader_20190506.csv gs://bq-autoload
 > $> bq query -q "SELECT * FROM Staging.cities_noheader LIMIT 1"
-> +---------------+---------------+---------------+--------------+---------------+---------------+---------------+----------------+----------------+----------------+
-> | int64_field_0 | int64_field_1 | int64_field_2 | bool_field_3 | int64_field_4 | int64_field_5 | int64_field_6 | string_field_7 | string_field_8 | string_field_9 |
-> +---------------+---------------+---------------+--------------+---------------+---------------+---------------+----------------+----------------+----------------+
-> |            39 |            45 |             0 |        false |            75 |            33 |             0 | W              | Wilmington     |  DE            |
-> +---------------+---------------+---------------+--------------+---------------+---------------+---------------+----------------+----------------+----------------+
+> +---------------+---------------+---------------+--------------+-----+
+> | int64_field_0 | int64_field_1 | int64_field_2 | bool_field_3 | ... |
+> +---------------+---------------+---------------+--------------+-----+
+> |            39 |            45 |             0 |        false | ... |
+> +---------------+---------------+---------------+--------------+-----+
 > ```
 
-The [samples/mappings/cities_noheader_yyyyMMdd.json](samples/mappings/cities_noheader_yyyyMMdd.json) file defines a mapping matching the header-less CSV file name _(`/\/cities_noheader_\d{8}\.csv$/`)_ and specifies the column names and types to be used.
+The [samples/mappings/cities_noheader_yyyyMMdd.json](samples/mappings/cities_noheader_yyyyMMdd.hbs) file defines a mapping matching the header-less CSV file name _(`/\/cities_noheader_\d{8}\.csv$/`)_ and specifies the column names and types to be used.
 
 > ```js
-> [
->   {
->     "id": "cities_noheader_yyyyMMdd",
->     "match": "\\/cities_noheader_\\d{8}\\.csv$",
->     "configuration.load.schema.fields[0].name": "LatD",
->     "configuration.load.schema.fields[0].type": "INTEGER",
->     "configuration.load.schema.fields[1].name": "LatM",
->     "configuration.load.schema.fields[1].type": "INTEGER",
->     "configuration.load.schema.fields[2].name": "LatS",
->     "configuration.load.schema.fields[2].type": "INTEGER",
->     "configuration.load.schema.fields[3].name": "NS",
->     "configuration.load.schema.fields[3].type": "BOOLEAN",
->     // ...
+> // File: mappings/cities_noheader.hbs
+> {
+>   {{#regex-match file.name 'cities_noheader_\d{8}\.csv$'}}
+>   configuration: {
+>     load: {
+>       schema: {
+>         fields: [
+>           { name: "LatD",  type: "INTEGER" },
+>           { name: "LatM",  type: "INTEGER" },
+>           { name: "LatS",  type: "INTEGER" },
+>           { name: "NS",    type: "BOOLEAN" },
+>           { name: "LonD",  type: "INTEGER" },
+>           { name: "LonM",  type: "INTEGER" },
+>           { name: "LonS",  type: "INTEGER" },
+>           { name: "EW",    type: "STRING"  },
+>           { name: "City",  type: "STRING"  },
+>           { name: "State", type: "STRING"  }
+>         ]
+>       }
+>     }
 >   }
-> ]
+>   {{/regex-match}}
+> }
 > ```
 
 Uploading this mapping file to the `mappings` directory of the autoload GCS bucket will allow the Cloud Function to be parsed, and the configuration to be modified for all files matching the `cities_noheader_yyyyMMdd.csv` pattern.
 
-Subsequent upload of the [samples/cities_noheader_20190506.csv](samples/cities_noheader_20190506.csv) file will yiled a different result
+Subsequent upload of the [samples/cities_noheader_20190506.csv](samples/cities_noheader_20190506.csv) file will now yield a different result
 
 > ```bash
 > $> gsutil cp samples/mappings/cities_noheader_yyyyMMdd.json gs://bq-autoload/mappings/cities_noheader_yyyyMMdd.json

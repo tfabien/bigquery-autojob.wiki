@@ -1,83 +1,134 @@
-The `mapping/000_default_mappings.json` file defines the default configuration for the BigQuery `load` job
+The default behaviour is implemented through the same mapping files mechanism used for customization
+
+A few mapping files are include in the sources (under the `./mappings`directory) to define the default configuration for the BigQuery `load` job
 You can edit this file prior to deployment to modify or add default behaviour.
 
-The following sections describe the default configuration shipped with this CLoud Function
+The following sections describe the default shipped configuration in details
 
-#### "_global_config"
-```json
+#### `000-global_config.hbs`
+```js
+// Global configuration
 {
-   "id": "_global_config",
-   "match": ".*",
-   "configuration.load.destinationTable.projectId":"{{{env.PROJECT_ID}}}",
-   "configuration.load.destinationTable.datasetId":"{{{env.DATASET_ID}}}{{^env.DATASET_ID}}Staging{{/env.DATASET_ID}}",
-   "configuration.load.createDisposition":"{{{env.CREATE_DISPOSITION}}}{{^env.CREATE_DISPOSITION}}CREATE_IF_NEEDED{{/env.CREATE_DISPOSITION}}",
-   "configuration.load.writeDisposition":"{{{env.WRITE_DISPOSITION}}}{{^env.WRITE_DISPOSITION}}WRITE_APPEND{{/env.WRITE_DISPOSITION}}",
-   "configuration.load.encoding":"{{{env.ENCODING}}}{{^env.ENCODING}}UTF-8{{/env.ENCODING}}",
-   "configuration.load.schemaUpdateOptions[0]": "ALLOW_FIELD_ADDITION",
-	 "configuration.load.schemaUpdateOptions[1]": "ALLOW_FIELD_RELAXATION"
+  configuration: {
+    load: {
+      destinationTable: {
+        projectId: {{env.PROJECT_ID}}
+        datasetId: {{default env.DATASET_ID 'Staging'}}
+      },
+      createDisposition: {{default env.CREATE_DISPOSITION 'CREATE_IF_NEEDED'}}
+      writeDisposition: {{default env.WRITE_DISPOSITION 'WRITE_APPEND'}}
+      encoding: {{default env.ENCODING 'UTF-8'}}
+    },
+    dryRun: {{default env.DRY_RUN 'False'}}
+  }
 }
 ```
-This configuration always applies and defines the global configuration options such as project id, dataset id, and write disposition
+This configuration always applies and defines the global configuration options such as project id, dataset id, and create/write disposition
 
-#### "_source_uri"
-```json
+It also exposes the `dryRun` option through environment variable
+
+#### `001-source_uris.hbs`
+```hbs
 {
-  "id": "_source_uri",
-  "match": "(?<FILE_URI>.*)",
-  "configuration.load.sourceUris[0]":"{{{groups.FILE_URI}}}"
+  // Inline partial that defines the complete filepath
+  {{#* inline "filePath"}}gs://{{file.bucket}}/{{file.name}}{{/inline}}
+
+  // Always use the complete file path as a sourceUri
+  configuration.load.sourceUris: [ "{{> filePath}}" ]
 }
 ```
 This configuration always applies and defines the source uri for the load job.
 
 #### "_table_naming"
-```json
+```js
+// Table naming patterns
+// Note: if multiple rules match, the last value for an option overrides all preceding ones
 {
-   "id":"_table_naming",
-   "match":"^gs\\:\\/\\/(?<FILE_BUCKET>[^\\/]+)(?:\\/(?<FILE_SUBDIR>.*))?\\/(?<FILE_NAME>.*?)(?:_(?<FILE_DATE>[\\d\\-\\_]+)*)?(?:\\.(?<FILE_EXTENSION>.*))?$",
-   "configuration.load.destinationTable.tableId":"{{{groups.FILE_NAME}}}"
+  // Inline partial that defines the complete filepath
+  {{#assign 'filePath'}}gs://{{file.bucket}}/{{file.name}}{{/assign}}
+
+  /**
+   * Use the filename minus the extension and date/number suffix as table name
+   * Default datasetId is used unles overriden by another config
+   * 
+   * eg: All these files result in a 'cities' tableId
+   *     - gs://bq-autoload/cities.csv
+   *     - gs://bq-autoload/cities-us.csv
+   *     - gs://bq-autoload/cities_1.csv
+   *     - gs://bq-autoload/cities_20190516.csv
+   *     - gs://bq-autoload/cities_20190516-063000.csv
+   *     - gs://bq-autoload/cities.20190516.063000.csv
+   *     - gs://bq-autoload/CSV/cities_20190516
+  **/
+  {{#regex-match filePath '^gs\:\/\/.*\/(?<TABLE_ID>.*?)(?:[\.\-_][\d\.\-\_]+)?(?:\..+)?$'}}
+    configuration.load.destinationTable.tableId: "{{TABLE_ID}}"
+  {{/regex-match}}
+
+  /**
+   * Use the first subdir as datasetId, and second subdir as tableId.
+   * The file must be nested under two directories
+   * A third nesting directory is accepted if this directory is a date/timestamp
+   * 
+   * eg: All these files result in a 'Cities' tableId
+   *     - gs://bq-autoload/Staging/Cities/export_20190516.csv
+   *     - gs://bq-autoload/Staging/Cities/dump_20190516.csv
+   *     - gs://bq-autoload/Staging/Cities/20190516/export.csv
+   *     - gs://bq-autoload/Staging/Cities/20190516-063000/export.csv
+   * 
+   * eg: These files will not match this pattern (and fall back to previous config)
+   *     - gs://bq-autoload/Cities/export_20190516.csv
+   *     - gs://bq-autoload/Staging/Cities/CSV/export_20190516.csvdirectory
+  **/
+  {{#regex-match filePath '^gs\:\/\/[^\/]+\/(?<DATASET_ID>[^\/]+)\/(?<TABLE_ID>[^\/]+)\/([\d\.\_\-]+\/)?[^\/]+$'}}
+    configuration.load.destinationTable.datasetId: "{{DATASET_ID}}"
+    configuration.load.destinationTable.tableId: "{{TABLE_ID}}"
+  {{/regex-match}}
 }
 ```
-This configuration applies to all files and defines the table naming pattern for this file.
+This configuration applies to all files and defines the table naming pattern for the uploaded file.
 
-The table name is derived from the file name minus it's extension and optionnal `yyyyMMdd-HHmmSS` timestamp suffix, using named cature groups inside the regular expression.
+The first regex-match section defines a table name derived from the file name minus it's extension and optionnal `yyyyMMdd-HHmmSS` timestamp suffix, using named cature groups inside the regular expression.
 
-> **Example:**
-> All the following files will be loaded inside the same **`cities`** table:
-> - `gs://bq-autoload/cities.csv`
-> - `gs://bq-autoload/cities.json`
-> - `gs://bq-autoload/cities_20190506.csv`
-> - `gs://bq-autoload/cities_20190506-063000.csv`
+The second regex-match section defines a table name derived from the subdirectories the file is in. It uses the first subdirectory as DatasetId, and the second one as TableId, ignoring the file name.
 
-You can change the `configuration.load.destinationTable.tableId`property to alter this naming convention if the provided default does not suite your needs.
-Depending on the variables you want to use, you may also need to alter the `match` property to add new capturing groups.
+Note: If this section matches, it overrides the first one
 
-### `_format_{csv|json|avro|...}`
+You can change the `configuration.load.destinationTable.tableId` property to alter this naming convention if the provided default does not suite your needs.
+Depending on the variables you want to use, you may also need to alter the `regex-match` pattern to add new capturing groups.
+
+### `004-file_formats.hbs`
 Load options for the CSV file format:
-```json
+```hbs
+// Load options for BigQuery's supported file formats
 {
-   "id":"_format_csv",
-   "match":".+\\.csv$",
-   "configuration.load.sourceFormat":"CSV",
-   "configuration.load.autodetect":"True"
-}
-``` 
+  configuration.load: {
+    // CSV
+    {{#regex-match file.name "\.csv$" }}
+      sourceFormat: CSV
+      autodetect: True
+    {{/regex-match}}
 
-Load options for the JSON file format:
-```json
-{
-    "id":"_format_json",
-    "match":".+\\.js(?:on)?$",
-    "configuration.load.sourceFormat":"NEWLINE_DELIMITED_JSON",
-    "configuration.load.autodetect":"True"
-}
-```
+    // JSON
+    {{#regex-match file.name "\.js(on)?$" }}
+      sourceFormat: NEWLINE_DELIMITED_JSON
+      autodetect: True
+    {{/regex-match}}
 
-Load options for the AVRO file format:
-```json
-{
-   "id":"_format_avro",
-   "match":".+\\.avro$",
-   "configuration.load.sourceFormat":"AVRO",
-   "configuration.load.useAvroLogicalTypes":"True"
+    // Avro
+    {{#regex-match file.name "\.avro$" }}
+      sourceFormat: AVRO
+      useLogicalTypes: True
+    {{/regex-match}}
+
+    // Parquet
+    {{#regex-match file.name "\.parquet$" }}
+      sourceFormat: PARQUET
+    {{/regex-match}}
+
+    // ORC
+    {{#regex-match file.name "\.orc$" }}
+      sourceFormat: ORC
+    {{/regex-match}}
+  }
 }
 ```
