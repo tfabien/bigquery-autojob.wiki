@@ -73,6 +73,37 @@ These mappings can be specific to a single file, or a file pattern matching mult
 > {{/regex-match}}
 >```
 
+## Convenience helpers
+
+**HJSON**
+
+For convenience, the resulting file is parsed using [`hjson`](https://hjson.org/), so that the syntax is a bit more permissive.
+
+You can use comments, or forget commas and quotes, `hjson` will try (and most likely succeed) to parse your file.
+
+**DOT-OBJECT**
+
+[dot-object](https://www.npmjs.com/package/dot-object) is used to expand properties named with dot-notation.
+> This JSON object:
+> ```json
+> {
+>   "configuration.load.destinationTable.datasetId": "myDataset",
+>   "configuration.load.destinationTable.tableId": "myTable"
+> }
+> ```
+> will be parsed as:
+> ```json
+> {
+>   "configuration": {
+>     "load": {
+>       "destinationTable": {
+>         "datasetId": "myDataset",
+>         "tableId": "myTable"
+>       }
+>     }
+>   }
+> }
+> ```
 
 # Custom metadata
 Any custom metadata of the file prefixed with `bigquery.` will be added to the job configuration
