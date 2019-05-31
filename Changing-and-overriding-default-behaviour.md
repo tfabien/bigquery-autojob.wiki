@@ -9,12 +9,18 @@ This job will be auto-configured with sensible default options, but you can alte
 
 # Environment variables
 These **environment variables** can be set during the deployment of the cloud function to override the default bahaviour without editing mappings:
-* **`PROJECT_ID`**: GCP Project ID _(`String`, **mandatory**, no default value)_
-* **`DATASET_ID`**: Default dataset for the destination table _(`String`, defaults to `Staging`)_
-* **`CREATE_DISPOSITION`**: Should new tables be automatically created _(`CREATE_IF_NEEDED|CREATE_NEVER`, defaults to `CREATE_IF_NEEDED`)_
-* **`WRITE_DISPOSITION`**: How new data for an existing table should be processed _(`WRITE_TRUNCATE|WRITE_APPEND|WRITE_EMPTY`, defaults to `WRITE_APPEND`)_
-* **`ENCODING`**: Encoding of the file _(`UTF-8|ISO-8859-1`, defaults to `UTF-8`)_
-* **`DRY_RUN`**: Dry run _(`True|False`, defaults to `False`)_
+* **`PROJECT_ID`**: GCP Project ID
+  > _`String`, **mandatory**, no default value_
+* **`DATASET_ID`**: Default dataset for the destination table
+  > _`String`, defaults to `Staging`_
+* **`CREATE_DISPOSITION`**: Should new tables be automatically created
+  > _`CREATE_IF_NEEDED|CREATE_NEVER`, defaults to `CREATE_IF_NEEDED`_
+* **`WRITE_DISPOSITION`**: How new data for an existing table should be processed 
+  > _`WRITE_TRUNCATE|WRITE_APPEND|WRITE_EMPTY`, defaults to `WRITE_APPEND`_
+* **`ENCODING`**: Encoding of the file
+  > _`UTF-8|ISO-8859-1`, defaults to `UTF-8`_
+* **`DRY_RUN`**: Dry run
+  > _`True|False`, defaults to `False`_
 
 # Mapping files
 
