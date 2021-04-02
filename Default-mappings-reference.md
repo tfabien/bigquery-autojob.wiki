@@ -39,7 +39,7 @@ It also exposes the `dryRun` option through environment variable
 ```
 This configuration always applies and defines the source uri for the load job.
 
-#### "_table_naming"
+#### "002-table-naming.hbs"
 ```js
 // Table naming patterns
 // Note: if multiple rules match, the last value for an option overrides all preceding ones
@@ -96,7 +96,7 @@ Note: If this section matches, it overrides the first one
 You can change the `configuration.load.destinationTable.tableId` property to alter this naming convention if the provided default does not suite your needs.
 Depending on the variables you want to use, you may also need to alter the `regex-match` pattern to add new capturing groups.
 
-### `004-file_formats.hbs`
+### `003-file_formats.hbs`
 Load options for the CSV file format:
 ```hbs
 // Load options for BigQuery's supported file formats
