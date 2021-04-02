@@ -39,7 +39,7 @@ It also exposes the `dryRun` option through environment variable
 ```
 This configuration always applies and defines the source uri for the load job.
 
-#### "002-table-naming.hbs"
+#### `002-table-naming.hbs`
 ```js
 // Table naming patterns
 // Note: if multiple rules match, the last value for an option overrides all preceding ones
