@@ -28,7 +28,7 @@ Mapping files let you define options for a specific file, or all files matching 
 
 A mapping file is a `handlebars` template file that result in a `json` document defining a  [`JobConfiguration`](https://cloud.google.com/bigquery/docs/reference/rest/v2/JobConfiguration) object
 
-See [https://cloud.google.com/bigquery/docs/reference/rest/v2/JobConfiguration](https://cloud.google.com/bigquery/docs/reference/rest/v2/JobConfiguration) for the complete list of configuration options
+See [https://cloud.google.com/bigquery/docs/reference/rest/v2/Job#JobConfigurationLoad](https://cloud.google.com/bigquery/docs/reference/rest/v2/Job#JobConfigurationLoad) for the complete list of configuration options
 
 ## Templating engine
 
